@@ -1,6 +1,6 @@
 substitutions:
   _GKE_CLUSTER: 'fighter-app-cluster'
-  _GKE_LOCATION: 'asia-south1'
+  _GKE_LOCATION: 'asia-south1-a'
 
 steps:
   - name: 'gcr.io/cloud-builders/docker'
