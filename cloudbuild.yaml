@@ -1,7 +1,35 @@
+substitutions:
+  _GKE_CLUSTER: 'fighter-app-cluster'
+  _GKE_LOCATION: 'asia-south1'
+
 steps:
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['build', '-t', 'asia-south1-docker.pkg.dev/$PROJECT_ID/sasuke-repo/web-api:$COMMIT_SHA', '.']
+    args:
+      ['build', '-t', 'asia-south1-docker.pkg.dev/$PROJECT_ID/sasuke-repo/fighter-app:$COMMIT_SHA', '.']
+
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['push', 'asia-south1-docker.pkg.dev/$PROJECT_ID/sasuke-repo/web-api:$COMMIT_SHA']
+    args:
+      ['push', 'asia-south1-docker.pkg.dev/$PROJECT_ID/sasuke-repo/fighter-app:$COMMIT_SHA']
+
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
-    args: ['gcloud', 'run', 'deploy', 'web-api', '--image', 'asia-south1-docker.pkg.dev/$PROJECT_ID/sasuke-repo/web-api:$COMMIT_SHA', '--region', 'asia-south1', '--cpu-boost', '--startup-probe=tcpSocket.port=8080,initialDelaySeconds=15,periodSeconds=10,failureThreshold=30,timeoutSeconds=5']
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        sed -e 's|\$PROJECT_ID|'"$PROJECT_ID"'|g' \
+            -e 's|\$COMMIT_SHA|'"$COMMIT_SHA"'|g' \
+            k8s/deployment.yaml > k8s/deployment.rendered.yaml
+
+        gcloud container clusters get-credentials '${_GKE_CLUSTER}' \
+          --location '${_GKE_LOCATION}' \
+          --project '$PROJECT_ID'
+
+        kubectl apply -f k8s/deployment.rendered.yaml
+        kubectl rollout status deployment/fighter-app-deployment \
+          --namespace fighter-space \
+          --timeout=360s
+
+images:
+  - 'asia-south1-docker.pkg.dev/$PROJECT_ID/sasuke-repo/fighter-app:$COMMIT_SHA'
+
+timeout: '600s'
