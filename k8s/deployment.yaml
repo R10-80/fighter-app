@@ -1,3 +1,31 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fighter-app
+  namespace: fighter-space
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: fighter-app-pod-reader
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: fighter-app-pod-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: fighter-app-pod-reader
+subjects:
+  - kind: ServiceAccount
+    name: fighter-app
+    namespace: fighter-space
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,6 +43,7 @@ spec:
       labels:
         app: fighter-app
     spec:
+      serviceAccountName: fighter-app
       containers:
         - name: fighter-app
           image: asia-south1-docker.pkg.dev/PROJECT_ID_PLACEHOLDER/sasuke-repo/fighter-app:COMMIT_SHA_PLACEHOLDER

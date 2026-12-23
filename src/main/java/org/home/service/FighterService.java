@@ -19,6 +19,8 @@ public class FighterService {
 
     public String getK8PodDetails() throws IOException, ApiException {
 
+        log.info("Fetching pod details from Kubernetes cluster...");
+
         ApiClient client = Config.defaultClient();
         Configuration.setDefaultApiClient(client);
 
