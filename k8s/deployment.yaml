@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: fighter-app
-          image: asia-south1-docker.pkg.dev/$PROJECT_ID/sasuke-repo/fighter-app:$COMMIT_SHA
+          image: asia-south1-docker.pkg.dev/PROJECT_ID_PLACEHOLDER/sasuke-repo/fighter-app:COMMIT_SHA_PLACEHOLDER
           ports:
             - containerPort: 8080
 ---
